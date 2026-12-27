@@ -11,6 +11,8 @@ npm test           # case logic: 5,000 generated cases, each with exactly one cu
 ```
 Browser playthrough (needs Playwright): `npx vite preview --port 4173`, then `PART=case|replay|modes node tests/play.cjs <folder for screenshots>`.
 
+`docs/` at the root of the repository is a copy of `dist/`, ready for GitHub Pages; refresh it after a build with `rm -rf ../docs && cp -r dist ../docs && touch ../docs/.nojekyll`.
+
 ## Where things are
 | Path | Content |
 |---|---|
