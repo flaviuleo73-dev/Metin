@@ -106,7 +106,7 @@ class Placer:
     def ok(s, r): return r['vis'] >= MIN_VIS and r.get('thin', 0) >= MIN_THIN and r['area'] >= 260
     def run(s):
         ev = scenes.SCENES[s.name][1]; pxm = s.fac * (200 if s.name in ('hotshop', 'office', 'boathouse') else 325); mx = scenes.SCENES[s.name][4]
-        lib = [i for i in items.LIB if items.LIB[i]['size'] <= mx and items.short_side(i) * pxm >= MIN_THIN * 1.12]; print('eligible', len(lib), 'too small/big here:', [i for i in items.LIB if i not in lib]); s.rnd.shuffle(lib); s.make(ev, 1); s.try_place(ev, 900)
+        lib = [i for i in items.LIB if items.LIB[i]['size'] <= mx and items.short_side(i) * pxm >= MIN_THIN * 1.12]; print('eligible', len(lib), 'too small/big here:', [i for i in items.LIB if i not in lib]); s.rnd.shuffle(lib); s.make(ev, 1); assert s.try_place(ev, 4000), 'evidence has no place'
         order = sorted(lib[:TARGET + 6], key=lambda k: -items.LIB[k]['size']); rest = lib[TARGET + 6:]
         for id in order:
             s.make(id, s.rnd.randrange(10 ** 6))
@@ -125,7 +125,7 @@ class Placer:
                 id = rest.pop(); s.make(id, s.rnd.randrange(10 ** 6))
                 if not s.try_place(id): s.drop(id)
         for id in [i for i in ids if not s.ok(res[i])]: assert id != ev, 'evidence hidden'; s.drop(id)
-        im, ids = s.mask(); res = s.check(im, ids); assert all(s.ok(res[i]) for i in ids), [i for i in ids if not s.ok(res[i])]
+        im, ids = s.mask(); res = s.check(im, ids); assert all(s.ok(res[i]) for i in ids), [i for i in ids if not s.ok(res[i])]; assert all('M' in s.meta[i] for i in ids), 'unplaced object'
         for id in ids: s.meta[id].update(res[id])
         np.save(os.path.join(B, f'{s.name}_{s.arr}.mask.npy'), im); json.dump(dict(scene=s.name, arr=s.arr, evidence=ev, ids=ids, items=s.meta), open(os.path.join(B, f'{s.name}_{s.arr}.json'), 'w'), indent=0)
         print('FINAL', s.name, s.arr, len(ids), 'mean vis', round(sum(r['vis'] for r in res.values()) / len(res), 2), 'partly covered', sum(r['vis'] < .9 for r in res.values()), 'min vis', min(r['vis'] for r in res.values()), 'min short side css px', round(min(r['thin'] for r in res.values()) * MAX_CSS_W / MW, 1))

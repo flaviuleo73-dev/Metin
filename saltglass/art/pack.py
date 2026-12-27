@@ -6,7 +6,7 @@ B = os.path.join(HERE, 'build'); O = os.path.join(HERE, '..', 'public'); [os.mak
 def webp(src, dst, q=84, size=None):
     if not os.path.exists(src): print('missing', os.path.basename(src)); return
     if os.path.exists(dst) and os.path.getmtime(dst) > os.path.getmtime(src): return
-    im = Image.open(src).convert('RGB'); im = im.resize(size, Image.LANCZOS) if size else im; im.save(dst, quality=q, method=6)
+    im = Image.open(src).convert('RGB'); im = im.resize(size, Image.LANCZOS) if size else im; im = im.point([round(255 * (v / 255) ** .84) for v in range(256)] * 3) if '/scenes/' in dst else im; im.save(dst, quality=q, method=6)
 out = {}
 for n in 'hotshop bench office desk boathouse skiff'.split():
     webp(f'{B}/{n}_clean.png', f'{O}/scenes/{n}_clean.webp'); out[n] = {}
